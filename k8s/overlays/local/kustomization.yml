@@ -1,0 +1,8 @@
+resources:
+  - ../../base
+images:
+  - name: test-react-cicd
+    newName: test-react-cicd
+    newTag: latest
+patches:
+  - path: patch-ingress.yml

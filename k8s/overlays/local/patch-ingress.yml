@@ -1,0 +1,8 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  namespace: test-react-cicd-ns
+  name: test-react-cicd
+spec:
+  rules:
+    - host: test-react-cicd.local

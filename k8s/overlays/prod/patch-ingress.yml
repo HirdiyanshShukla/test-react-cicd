@@ -1,0 +1,14 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  namespace: test-react-cicd-ns
+  name: test-react-cicd
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  rules:
+    - host: test-react-cicd.production.com
+  tls:
+    - hosts:
+        - test-react-cicd.production.com
+      secretName: test-react-cicd-tls

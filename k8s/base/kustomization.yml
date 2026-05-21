@@ -1,0 +1,6 @@
+namespace: test-react-cicd-ns
+resources:
+  - namespace.yml
+  - deployment.yml
+  - service.yml
+  - ingress.yml
