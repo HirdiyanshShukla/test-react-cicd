@@ -1,18 +1,23 @@
 # Build stage
 FROM node:22-alpine AS build
+
 WORKDIR /app
+
 COPY package*.json ./
 RUN npm install
+
 COPY . .
 RUN npm run build
 
 # Production stage
 FROM nginx:alpine
+
 COPY --from=build /app/dist /usr/share/nginx/html
 
+# 1. Dynamically change default Nginx port from 80 to the injected app_port
+RUN sed -i 's/80/8080/g' /etc/nginx/conf.d/default.conf
+
 # 🔒 Checkov standard: Never run as root!
-# nginx also needs to write /var/run/nginx.pid — create it here so we can
-# hand ownership to appuser before switching away from root.
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup && \
     touch /var/run/nginx.pid && \
     chown -R appuser:appgroup \
@@ -21,13 +26,15 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup && \
         /var/log/nginx \
         /etc/nginx/conf.d \
         /var/run/nginx.pid
+
 USER appuser
 
-# 🩺 Healthcheck for Docker Checkov compliance
+# 🩺 Healthcheck dynamically pointed at the injected app_port
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD curl --fail http://localhost:80/ || exit 1
+  CMD curl --fail http://localhost:8080/ || exit 1
 
-EXPOSE 80
+# Expose the dynamic port
+EXPOSE 8080
 
-# 🚀 Dynamic execution based on environment
+# 🚀 Start Nginx in foreground
 CMD ["nginx", "-g", "daemon off;"]
