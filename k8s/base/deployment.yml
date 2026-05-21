@@ -8,28 +8,31 @@ spec:
   selector:
     matchLabels:
       app: test-react-cicd
+
   template:
     metadata:
       labels:
         app: test-react-cicd
+
     spec:
       # 🛡️ Pillar 3: Security - Prevent token mounting by default
       automountServiceAccountToken: false
-      
+
       # 🛡️ Pillar 3: Security - Force the pod to run as non-root (UID 1000)
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
-        
+
       containers:
         - name: test-react-cicd
           image: localhost:5001/test-react-cicd:latest
           imagePullPolicy: Always
+
           ports:
             - containerPort: 80
-            
+
           # 🛡️ Pillar 3: Security - Drop all Linux capabilities & lock filesystem
           securityContext:
             allowPrivilegeEscalation: false
@@ -37,7 +40,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-          
+
           # ⚖️ Pillar 2: Resource Management - Strict Guardrails
           resources:
             requests:
@@ -46,7 +49,7 @@ spec:
             limits:
               cpu: "500m"
               memory: "512Mi"
-              
+
           # 🩺 Pillar 1: Reliability - Readiness Probe
           readinessProbe:
             httpGet:
@@ -54,7 +57,7 @@ spec:
               port: 80
             initialDelaySeconds: 10
             periodSeconds: 5
-            
+
           # 🩺 Pillar 1: Reliability - Liveness Probe
           livenessProbe:
             httpGet:
@@ -63,13 +66,23 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 20
             failureThreshold: 3
-            
-          # 📁 Volume mount required because we made the Root FS read-only!
-          # Apps need a place to write temporary files (like logs or compiled python)
+
+          # 📁 Volume mounts required because we made the Root FS read-only!
+          # Nginx specifically needs cache and run directories to boot
           volumeMounts:
             - name: tmp-volume
               mountPath: /tmp
-              
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-pid
+              mountPath: /var/run
+
       volumes:
         - name: tmp-volume
+          emptyDir: {}
+
+        - name: nginx-cache
+          emptyDir: {}
+
+        - name: nginx-pid
           emptyDir: {}
