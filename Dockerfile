@@ -4,7 +4,8 @@ FROM node:22-alpine AS build
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+# 🔥 Upgrade: Strict, deterministic dependency resolution
+RUN npm ci
 
 COPY . .
 RUN npm run build
@@ -17,7 +18,7 @@ COPY --from=build /app/dist /usr/share/nginx/html
 # 1. Dynamically change default Nginx port from 80 to the injected app_port
 RUN sed -i 's/80/8080/g' /etc/nginx/conf.d/default.conf
 
-# 🔒 Checkov standard: Never run as root!
+# 🔒 Checkov standard: Never run as root! (Strictly scoped permissions)
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup && \
     touch /var/run/nginx.pid && \
     chown -R appuser:appgroup \
