@@ -27,7 +27,7 @@ spec:
 
       containers:
         - name: test-react-cicd
-          image: localhost:5001/test-react-cicd:latest
+          image: 127.0.0.1:5001/test-react-cicd:latest
           imagePullPolicy: Always
 
           ports:
